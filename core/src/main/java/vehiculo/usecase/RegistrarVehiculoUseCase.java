@@ -1,5 +1,6 @@
 package vehiculo.usecase;
 
+import vehiculo.exception.VehiculoDuplicadoException;
 import vehiculo.input.RegistrarVehiculoInput;
 import vehiculo.output.RegistrarVehiculoRepository;
 import vehiculo.modelo.Vehiculo;
@@ -13,10 +14,9 @@ public class RegistrarVehiculoUseCase implements RegistrarVehiculoInput {
 
     @Override
     public Vehiculo registrar(Vehiculo vehiculo) {
-        if (!repository.existsByPatente(vehiculo.getPatente())) {
-            return repository.guardar(vehiculo);
+        if (repository.existsByPatente(vehiculo.getPatente())) {
+            throw new VehiculoDuplicadoException(vehiculo.getPatente());
         }
-        // Pendiente del siguiente ciclo TDD: excepción para patente duplicada.
-        return null;
+        return repository.guardar(vehiculo);
     }
 }
