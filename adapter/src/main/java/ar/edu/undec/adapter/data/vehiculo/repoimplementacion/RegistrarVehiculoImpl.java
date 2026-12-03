@@ -4,6 +4,8 @@ import ar.edu.undec.adapter.data.vehiculo.crud.VehiculoRepositoryJpa;
 import ar.edu.undec.adapter.data.vehiculo.mapper.VehiculoDataMapper;
 import ar.edu.undec.adapter.data.vehiculo.model.VehiculoEntity;
 import org.springframework.stereotype.Repository;
+import org.springframework.dao.DataAccessException;
+import ar.edu.undec.adapter.data.exception.DataBaseException;
 import vehiculo.modelo.Vehiculo;
 import vehiculo.output.RegistrarVehiculoRepository;
 
@@ -19,13 +21,22 @@ public class RegistrarVehiculoImpl implements RegistrarVehiculoRepository {
 
     @Override
     public boolean existsByPatente(String patente) {
-        return repositoryJpa.existsByPatente(patente);
+        try {
+            return repositoryJpa.existsByPatente(patente);
+        } catch (DataAccessException ex) {
+            throw new DataBaseException("No se pudo consultar la existencia de la patente.", ex);
+        }
     }
 
     @Override
     public Vehiculo guardar(Vehiculo vehiculo) {
         VehiculoEntity entity = mapper.toEntity(vehiculo);
-        VehiculoEntity guardado = repositoryJpa.save(entity);
+        VehiculoEntity guardado;
+        try {
+            guardado = repositoryJpa.save(entity);
+        } catch (DataAccessException ex) {
+            throw new DataBaseException("No se pudo guardar el vehiculo.", ex);
+        }
         return mapper.toDomain(guardado);
     }
 }
